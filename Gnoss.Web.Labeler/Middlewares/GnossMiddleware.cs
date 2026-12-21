@@ -8,33 +8,31 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 
-namespace ServicioAutoCompletarMVC
+namespace ServicioAutoCompletarMVC;
+
+public class GnossMiddleware
 {
-    public class GnossMiddleware
+    private readonly IWebHostEnvironment mEnv;
+    private readonly RequestDelegate _next;
+
+    public GnossMiddleware(RequestDelegate next, IWebHostEnvironment env)
     {
-        private readonly IWebHostEnvironment mEnv;
-        private readonly RequestDelegate _next;
-
-        public GnossMiddleware(RequestDelegate next, IWebHostEnvironment env)
-        {
-            _next = next;
-            mEnv = env;
-        }
-
-        public async Task Invoke(HttpContext context, EntityContext entityContext)
-        {
-            entityContext.SetTrackingFalse();
-            await _next(context);
-        }
+        _next = next;
+        mEnv = env;
     }
 
-    public static class GlobalAsaxExtensions
+    public async Task Invoke(HttpContext context, EntityContext entityContext)
     {
-        public static IApplicationBuilder UseGnossMiddleware(this IApplicationBuilder app)
-        {
-            return app.UseMiddleware<GnossMiddleware>();
-        }
+        entityContext.SetTrackingFalse();
+        await _next(context);
     }
+}
 
+public static class GlobalAsaxExtensions
+{
+    public static IApplicationBuilder UseGnossMiddleware(this IApplicationBuilder app)
+    {
+        return app.UseMiddleware<GnossMiddleware>();
+    }
 }
 
